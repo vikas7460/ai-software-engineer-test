@@ -7,6 +7,7 @@ and maintain connections.
 """
 
 import os.path
+import os
 import socket  # noqa: F401
 import typing
 import warnings
@@ -299,12 +300,21 @@ class HTTPAdapter(BaseAdapter):
 
             if not cert_loc:
                 cert_loc = DEFAULT_CA_BUNDLE_PATH
+            
+            original_cert_loc = cert_loc
 
-            if not cert_loc or not os.path.exists(cert_loc):
+            if cert_loc and not os.path.isabs(cert_loc):
+                resolved_cert_loc = os.path.abspath(cert_loc)
+            else:
+                resolved_cert_loc = cert_loc
+
+            if not resolved_cert_loc or not os.path.exists(resolved_cert_loc):
                 raise OSError(
                     f"Could not find a suitable TLS CA certificate bundle, "
-                    f"invalid path: {cert_loc}"
+                    f"invalid path: {original_cert_loc}"
                 )
+
+            cert_loc = resolved_cert_loc
 
             conn.cert_reqs = "CERT_REQUIRED"
 

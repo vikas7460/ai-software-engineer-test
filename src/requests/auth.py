@@ -66,11 +66,39 @@ def _basic_auth_str(username, password):
     return authstr
 
 
+# Base class for all authentication handlers.
+# Custom authentication implementations should inherit from this class.
 class AuthBase:
     """Base class that all auth implementations derive from"""
 
     def __call__(self, r):
         raise NotImplementedError("Auth hooks must be callable.")
+
+class CustomHeaderAuth(AuthBase):
+    """Attaches a custom authentication header to the given Request object."""
+
+    def __init__(self, header_name, header_value):
+        if not header_name:
+            raise ValueError("header_name is required")
+
+        self.header_name = header_name
+        self.header_value = header_value
+
+    def __eq__(self, other):
+        return all(
+            [
+                self.header_name == getattr(other, "header_name", None),
+                self.header_value == getattr(other, "header_value", None),
+            ]
+        )
+
+    def __ne__(self, other):
+        return not self == other
+
+    def __call__(self, r):
+        r.headers[self.header_name] = self.header_value
+        return r
+
 
 
 class HTTPBasicAuth(AuthBase):
@@ -312,3 +340,7 @@ class HTTPDigestAuth(AuthBase):
 
     def __ne__(self, other):
         return not self == other
+
+# custom auth support experiment
+
+# AI change test
